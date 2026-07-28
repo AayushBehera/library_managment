@@ -1,0 +1,17 @@
+{
+  "id": "2574f90d-6a6f-4235-a2c3-85560cb4caba",
+  "filename": "test.txt",
+  "content_type": "text/plain",
+  "metadata": {
+    "title": "Test Document",
+    "domain": "testing"
+  },
+  "text_length": 1359,
+  "chunks": [
+    {
+      "index": 0,
+      "content": "This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly. This is a test document with enough content to be chunked properly."
+    }
+  ],
+  "ingested_at": 1784825304.0057418
+}

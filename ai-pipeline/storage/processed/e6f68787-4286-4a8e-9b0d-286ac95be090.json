@@ -1,0 +1,19 @@
+{
+  "id": "e6f68787-4286-4a8e-9b0d-286ac95be090",
+  "filename": "paper.txt",
+  "content_type": "text/plain",
+  "metadata": {
+    "title": "ML Paper",
+    "authors": "Smith et al.",
+    "domain": "machine-learning",
+    "doc_type": "RESEARCH_PAPER"
+  },
+  "text_length": 469,
+  "chunks": [
+    {
+      "index": 0,
+      "content": "Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning. Research paper content about machine learning."
+    }
+  ],
+  "ingested_at": 1784826104.7312713
+}

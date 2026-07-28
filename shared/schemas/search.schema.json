@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SearchRequest",
+  "type": "object",
+  "required": ["query"],
+  "properties": {
+    "query": { "type": "string", "minLength": 1 },
+    "mode": {
+      "type": "string",
+      "enum": ["keyword", "semantic", "hybrid", "exact"],
+      "default": "hybrid"
+    },
+    "filters": {
+      "type": "object",
+      "properties": {
+        "domains": { "type": "array", "items": { "type": "string" } },
+        "doc_types": { "type": "array", "items": { "type": "string" } },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "file_types": { "type": "array", "items": { "type": "string" } },
+        "authors": { "type": "array", "items": { "type": "string" } },
+        "year_from": { "type": "integer" },
+        "year_to": { "type": "integer" },
+        "min_trust_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "min_relevance_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "page": { "type": "integer", "minimum": 1, "default": 1 },
+    "page_size": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+  }
+}

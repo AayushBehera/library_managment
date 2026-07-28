@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DocumentMetadata",
+  "type": "object",
+  "required": ["id", "title", "doc_type", "domain"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "title": { "type": "string", "minLength": 1 },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "source": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "doc_type": {
+      "type": "string",
+      "enum": [
+        "RESEARCH_PAPER", "BOOK", "REPORT", "ARTICLE",
+        "CODE", "MANUAL", "LEGAL", "NOTE", "THESIS"
+      ]
+    },
+    "domain": { "type": "string" },
+    "language": { "type": "string", "default": "en" },
+    "file_type": { "type": "string" },
+    "created_at": { "type": "integer" },
+    "updated_at": { "type": "integer" },
+    "published_at": { "type": "integer" },
+    "tags": { "type": "object", "additionalProperties": { "type": "string" } },
+    "status": {
+      "type": "string",
+      "enum": ["ACTIVE", "ARCHIVED", "DRAFT", "RETRACTED"],
+      "default": "ACTIVE"
+    },
+    "trust_score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "abstract_text": { "type": "string" },
+    "references": { "type": "array", "items": { "type": "string" } }
+  }
+}

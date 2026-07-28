@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+venv/
+.venv/
+__pycache__/
+*.pyc
+target/
+vendor/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+.out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Storage (dev only)
+storage/raw/
+storage/processed/
+storage/indexes/
+storage/embeddings/
+
+# Logs
+*.log
+logs/
+
+# Rust
+core-engine/target/
+
+# Java
+backend-api/target/
+backend-api/.mvn/
+
+# Python
+ai-pipeline/.pytest_cache/
+ai-pipeline/.mypy_cache/
+ai-pipeline/.ruff_cache/
+
+# Next.js
+frontend/.next/
+frontend/out/
+
+# Docker
+.dockerignore
