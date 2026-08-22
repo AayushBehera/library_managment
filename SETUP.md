@@ -162,7 +162,7 @@ source .venv/bin/activate        # Linux/macOS
 # .venv\Scripts\activate         # Windows
 
 # Install dependencies
-pip install -r requirements.txt
+pip install .
 
 # Start the server
 uvicorn src.main:app --reload --host 0.0.0.0 --port 8001
@@ -176,7 +176,7 @@ The AI pipeline starts on port 8001.
 cd backend-api
 
 # Using Maven wrapper (if available)
-./mvnw spring-boot:run
+mvn spring-boot:run
 
 # Or using system Maven
 mvn spring-boot:run
@@ -239,16 +239,16 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 cd backend-api
 
 # Build
-./mvnw clean package
+mvn clean package
 
 # Run
-./mvnw spring-boot:run
+mvn spring-boot:run
 
 # Run tests
-./mvnw test
+mvn test
 
 # Build fat JAR
-./mvnw clean package -DskipTests
+mvn clean package -DskipTests
 java -jar target/search-engine-api-1.0.0.jar
 ```
 
@@ -324,19 +324,25 @@ backend-api/src/main/resources/db/migration/V1__init_schema.sql
 psql -U search -d searchdb -f backend-api/src/main/resources/db/migration/V1__init_schema.sql
 ```
 
-### Seed Sample Data
+### Load Real Data
 
-The API gateway seeds 10,000+ sample documents on first startup (via `DataSeeder`).
-
-To seed manually via the API:
+Ingest real public-domain books and papers from archive.org, Project Gutenberg, and arXiv:
 
 ```bash
-# Ingest a single document
+make seed-books
+# or with custom query/limit
+cd ai-pipeline && python -m src.sources --source gutenberg --query "fiction" --limit 20
+```
+
+To ingest a single document via the API (full text is processed — parsed, chunked, embedded):
+
+```bash
 curl -X POST http://localhost:8080/ingest \
   -H "Content-Type: application/json" \
   -d '{
-    "filename": "sample.pdf",
-    "content_type": "application/pdf",
+    "filename": "attention.txt",
+    "content_type": "text/plain",
+    "content": "Full document text goes here...",
     "metadata": {
       "title": "Attention Is All You Need",
       "authors": "Vaswani et al.",
@@ -509,7 +515,7 @@ redis-cli ping
 source ai-pipeline/.venv/bin/activate
 
 # Reinstall dependencies
-pip install -r ai-pipeline/requirements.txt
+cd ai-pipeline && pip install .
 ```
 
 ### Java Build Fails
@@ -520,7 +526,7 @@ java -version
 
 # Clean and rebuild
 cd backend-api
-./mvnw clean install
+mvn clean install
 ```
 
 ### Rust Build Fails
@@ -573,7 +579,7 @@ docker compose exec backend-api bash
 1. Start infrastructure: `docker compose up -d postgres redis`
 2. Start Rust core: `cd core-engine && cargo run --release`
 3. Start Python AI: `cd ai-pipeline && uvicorn src.main:app --reload --port 8001`
-4. Start Java API: `cd backend-api && ./mvnw spring-boot:run`
+4. Start Java API: `cd backend-api && mvn spring-boot:run`
 5. Start Frontend: `cd frontend && npm run dev`
 
 ### Making Changes

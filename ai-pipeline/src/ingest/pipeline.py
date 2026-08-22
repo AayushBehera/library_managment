@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..utils.config import get_settings
+from ..embeddings.generator import generate_embeddings as embed_texts
 from .parser import parse_document
 from .cleaner import clean_text
 from .chunker import chunk_text
@@ -17,8 +18,9 @@ logger = logging.getLogger(__name__)
 class IngestionPipeline:
     """Orchestrates the full document ingestion flow."""
 
-    def __init__(self):
+    def __init__(self, embedding_index=None):
         self.settings = get_settings()
+        self.embedding_index = embedding_index
         self._ensure_dirs()
 
     def _ensure_dirs(self):
@@ -76,7 +78,18 @@ class IngestionPipeline:
             "chunks": [{"index": i, "content": c} for i, c in enumerate(chunks)],
             "ingested_at": time.time(),
         }
-        processed_path.write_text(json.dumps(doc_data, indent=2))
+        processed_path.write_text(json.dumps(doc_data, indent=2), encoding="utf-8")
+
+        # Step 6: index all chunks (embeddings attached when model available)
+        if self.embedding_index is not None and chunks:
+            chunk_data = [{"index": i, "content": c} for i, c in enumerate(chunks)]
+            if generate_embeddings:
+                try:
+                    for cd, v in zip(chunk_data, embed_texts(chunks)):
+                        cd["embedding"] = v
+                except Exception as e:
+                    logger.warning(f"Embedding generation failed for {doc_id}: {e}")
+            self.embedding_index.add(doc_id, chunk_data)
 
         elapsed = time.time() - start_time
         logger.info(

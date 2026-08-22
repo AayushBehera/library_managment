@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379"
 
     core_engine_url: str = "http://localhost:50051"
+    backend_api_url: str = "http://localhost:8080"
     embedding_model: str = "all-MiniLM-L6-v2"
     embedding_dim: int = 384
 
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     storage_path: str = "storage"
     raw_path: str = "storage/raw"
     processed_path: str = "storage/processed"
+    seed_dataset_path: str = "data/seed-corpus"
 
     ai_api_key: str = ""
     ai_provider: str = "gemini"
