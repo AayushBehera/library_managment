@@ -21,7 +21,7 @@ class EmbeddingIndex:
         index_file = self.storage_path / "index.json"
         if index_file.exists():
             try:
-                self._index = json.loads(index_file.read_text())
+                self._index = json.loads(index_file.read_text(encoding="utf-8"))
                 logger.info(f"Loaded {len(self._index)} embeddings from index")
             except Exception as e:
                 logger.error(f"Failed to load embedding index: {e}")
@@ -29,7 +29,7 @@ class EmbeddingIndex:
     def _save(self):
         index_file = self.storage_path / "index.json"
         try:
-            index_file.write_text(json.dumps(self._index))
+            index_file.write_text(json.dumps(self._index), encoding="utf-8")
         except Exception as e:
             logger.error(f"Failed to save embedding index: {e}")
 

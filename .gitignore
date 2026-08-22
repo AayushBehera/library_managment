@@ -20,9 +20,12 @@ build/
 .env.local
 .env.*.local
 
-# IDE
+# IDE / tooling
 .vscode/
 .idea/
+.kilo/
+.refact/
+.qodo/
 *.swp
 *.swo
 *~
@@ -31,31 +34,31 @@ build/
 .DS_Store
 Thumbs.db
 
-# Storage (dev only)
-storage/raw/
-storage/processed/
+# Runtime storage (dev data)
+storage/raw/*
+!storage/raw/.gitkeep
+storage/processed/*
+!storage/processed/.gitkeep
+storage/embeddings/*
+!storage/embeddings/.gitkeep
 storage/indexes/
-storage/embeddings/
+storage/vectors/
+ai-pipeline/storage/raw/*
+!ai-pipeline/storage/raw/.gitkeep
+ai-pipeline/storage/processed/*
+!ai-pipeline/storage/processed/.gitkeep
+ai-pipeline/storage/embeddings/*
+!ai-pipeline/storage/embeddings/.gitkeep
 
 # Logs
 *.log
 logs/
 
-# Rust
-core-engine/target/
-
-# Java
-backend-api/target/
-backend-api/.mvn/
-
-# Python
-ai-pipeline/.pytest_cache/
-ai-pipeline/.mypy_cache/
-ai-pipeline/.ruff_cache/
+# Python caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Next.js
 frontend/.next/
 frontend/out/
-
-# Docker
-.dockerignore

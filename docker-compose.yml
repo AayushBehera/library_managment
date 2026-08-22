@@ -1,0 +1,146 @@
+services:
+  # ---------- Frontend (Next.js) ----------
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    depends_on:
+      backend-api:
+        condition: service_healthy
+    networks:
+      - search-net
+
+  # ---------- Java API Gateway ----------
+  backend-api:
+    build:
+      context: .
+      dockerfile: backend-api/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DATABASE_URL=postgresql://search:search@postgres:5432/searchdb
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - AI_PIPELINE_URL=http://ai-pipeline:8001
+      - CORE_ENGINE_URL=core-engine:50051
+      - AI_PROVIDER=${AI_PROVIDER:-gemini}
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_BASE_URL=${AI_BASE_URL:-}
+      - AI_MODEL=${AI_MODEL:-gemini-2.0-flash}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-pipeline:
+        condition: service_started
+      core-engine:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - search-net
+
+  # ---------- Python AI Pipeline ----------
+  ai-pipeline:
+    build: ./ai-pipeline
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://search:search@postgres:5432/searchdb
+      - CORE_ENGINE_URL=http://core-engine:50051
+      - BACKEND_API_URL=http://backend-api:8080
+      - EMBEDDING_MODEL=all-MiniLM-L6-v2
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_PROVIDER=${AI_PROVIDER:-gemini}
+      - AI_BASE_URL=${AI_BASE_URL:-}
+      - AI_MODEL=${AI_MODEL:-gemini-2.0-flash}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      core-engine:
+        condition: service_started
+    volumes:
+      - ai-storage:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - search-net
+
+  # ---------- Rust Search Core ----------
+  core-engine:
+    build:
+      context: .
+      dockerfile: core-engine/Dockerfile
+    ports:
+      - "50051:50051"
+    environment:
+      - STORAGE_PATH=/app/storage
+      - INDEX_PATH=/app/storage/indexes
+      - VECTOR_PATH=/app/storage/vectors
+    volumes:
+      - engine-storage:/app/storage
+    networks:
+      - search-net
+
+  # ---------- PostgreSQL ----------
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=searchdb
+      - POSTGRES_USER=search
+      - POSTGRES_PASSWORD=search
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U search -d searchdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - search-net
+
+  # ---------- Redis ----------
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - search-net
+
+  # ---------- Open-corpus loader (one-shot: docker compose --profile seed run --rm seed-books) ----------
+  seed-books:
+    profiles: ["seed"]
+    build: ./ai-pipeline
+    command: ["python", "-m", "src.sources", "--source", "all", "--limit", "10"]
+    volumes:
+      - ai-storage:/app/storage
+    networks:
+      - search-net
+
+volumes:
+  pgdata:
+  ai-storage:
+  engine-storage:
+
+networks:
+  search-net:
+    driver: bridge

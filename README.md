@@ -61,13 +61,36 @@ A production-grade, multi-language hybrid search engine combining traditional se
 ### Docker (Recommended)
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 Frontend: http://localhost:3000
 API Gateway: http://localhost:8080
 AI Pipeline: http://localhost:8001
 Search Core: http://localhost:50051
+
+### Feed Open-Corpus Data (archive.org / Project Gutenberg / arXiv)
+
+Pull public-domain books and research papers into the pipeline:
+
+```bash
+# Via Makefile (requires ai-pipeline deps installed)
+make seed-books
+
+# Or with custom query/limit
+cd ai-pipeline && python -m src.sources --source gutenberg --query "fiction" --limit 20
+
+# Or one-shot inside Docker
+docker compose --profile seed run --rm seed-books
+```
+
+Sources: **archive.org** full-texts, **Project Gutenberg** books, **arXiv** papers — all keyless public APIs.
+
+### Bundled Dataset
+
+`ai-pipeline/data/seed-corpus/` ships 45 real public-domain documents (~29 MB: philosophy, literature, science, history, economics and more, sourced live from Project Gutenberg via archive.org). The pipeline auto-loads it on startup, so search works immediately with zero setup or network access. Delete the folder or point `SEED_DATASET_PATH` elsewhere to skip it.
+
+On startup the pipeline also registers all dataset documents with the backend API (`BACKEND_API_URL`), so they appear in DB-backed keyword search, filters and document detail views. Re-sync manually with `make sync-dataset`.
 
 ### Manual Setup
 
@@ -76,10 +99,10 @@ Search Core: http://localhost:50051
 cd frontend && npm install && npm run dev
 
 # Java API Gateway
-cd backend-api && ./mvnw spring-boot:run
+cd backend-api && mvn spring-boot:run
 
 # Python AI Pipeline
-cd ai-pipeline && pip install -r requirements.txt && uvicorn src.main:app --port 8001
+cd ai-pipeline && pip install . && uvicorn src.main:app --port 8001
 
 # Rust Search Core
 cd core-engine && cargo run
@@ -103,48 +126,50 @@ cd core-engine && cargo run
 
 ```
 search-engine/
-├── proto/                    # Protobuf contracts
+├── proto/                      # Canonical protobuf contract (single source of truth)
 │   └── search.proto
-├── frontend/                 # Next.js (Vercel)
+├── frontend/                   # Next.js (Vercel)
 │   └── src/
-│       ├── app/              # Pages & layouts
-│       ├── components/       # React components
-│       ├── hooks/            # State management
-│       ├── lib/              # API client & utils
-│       └── types/            # TypeScript types
-├── backend-api/              # Java Spring Boot (Render)
+│       ├── app/                # Pages & layouts
+│       ├── components/         # React components
+│       ├── hooks/              # State management
+│       ├── lib/                # API client & utils
+│       └── types/              # TypeScript types
+├── backend-api/                # Java Spring Boot (Render)
 │   └── src/main/java/
-│       ├── config/           # gRPC, Redis, Security
-│       ├── controller/       # REST endpoints
-│       ├── model/            # Data models
-│       └── service/          # Business logic
-├── ai-pipeline/              # Python FastAPI (Render)
+│       ├── config/             # gRPC, Redis, Security
+│       ├── controller/         # REST endpoints
+│       ├── model/              # Data models
+│       └── service/            # Business logic
+├── ai-pipeline/                # Python FastAPI (Render)
 │   └── src/
-│       ├── ingest/           # Document ingestion
-│       ├── embeddings/       # Embedding generation
-│       ├── parser/           # Format parsers
-│       └── ranking/          # Scoring & ranking
-├── core-engine/              # Rust (Render)
+│       ├── ingest/             # Parsing, cleaning, chunking, ingestion
+│       ├── embeddings/         # Embedding generation & index
+│       ├── ranking/            # Scoring, trust, summarization
+│       └── utils/              # Config
+├── core-engine/                # Rust (Render)
 │   └── src/
-│       ├── index/            # Inverted index
-│       ├── query/            # Query parsing
-│       ├── storage/          # Document storage
-│       └── vector/           # Vector similarity
-├── shared/                   # Schemas & docs
-├── infra/                    # Docker & deploy
-└── storage/                  # Local dev data
+│       ├── index/              # Inverted index
+│       ├── query/              # Query parsing
+│       ├── storage/            # Document storage
+│       └── vector/             # Vector similarity
+├── docker-compose.yml          # Local / self-hosted deployment
+└── render.yaml                 # Render blueprint
 ```
 
 ## Configuration
 
-All services read environment variables:
+Copy `.env.example` to `.env` — all services read environment variables:
 
 ```bash
 DATABASE_URL=postgresql://search:search@localhost:5432/searchdb
 REDIS_URL=redis://localhost:6379
 AI_PIPELINE_URL=http://localhost:8001
-CORE_ENGINE_URL=localhost:50051
+CORE_ENGINE_URL=http://localhost:50051
 EMBEDDING_MODEL=all-MiniLM-L6-v2
+AI_PROVIDER=gemini
+AI_API_KEY=your-api-key-here
+AI_MODEL=gemini-2.0-flash
 ```
 
 ## Development
@@ -159,8 +184,8 @@ make test
 # Generate proto code
 make proto-generate
 
-# Seed sample data
-make seed
+# Load real corpus data (archive.org / Project Gutenberg / arXiv)
+make seed-books
 ```
 
 ## License

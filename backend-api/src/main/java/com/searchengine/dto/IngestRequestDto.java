@@ -15,4 +15,6 @@ public class IngestRequestDto {
     private String contentType;
 
     private Map<String, String> metadata;
+
+    private String content;
 }
